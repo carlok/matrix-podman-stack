@@ -320,7 +320,7 @@ services:
 
   garage:
     <<: [*mem_garage, *harden_bus]
-    image: docker.io/dxflrs/garage:v2.5.0
+    image: docker.io/dxflrs/garage:v2.6.0
     restart: unless-stopped
     profiles:
       - object
