@@ -371,7 +371,7 @@ services:
 
   ollama:
     <<: [*mem_ollama, *pids_limit, *security_opt]
-    image: docker.io/ollama/ollama:0.40.22
+    image: docker.io/ollama/ollama:0.40.24
     restart: unless-stopped
     profiles:
       - llm
