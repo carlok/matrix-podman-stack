@@ -347,7 +347,7 @@ services:
 
   qdrant:
     <<: [*mem_qdrant, *harden_bus]
-    image: docker.io/qdrant/qdrant:v1.20.4
+    image: docker.io/qdrant/qdrant:v1.21.0
     restart: unless-stopped
     profiles:
       - vectors
