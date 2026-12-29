@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dependabot can update Synapse: the image was a YAML alias, which it cannot edit, so its runs failed and v1.164 to v1.167 were never proposed. The image is now written out in both services.
 - Garage and Ollama health checks could never pass: they called `wget`, which neither image contains (Garage has no shell either). They now run `garage status` and `ollama list`.
 - Qdrant's container health check is removed for the same reason; its image also loses its shell in 1.22. `scripts/bootstrap-vectors.sh` now waits for `/readyz` instead of reporting ready at once.
 - `scripts/upgrade-postgres.sh` and `scripts/bootstrap-telegram.sh` read the image from `compose.yaml` (`scripts/compose_image.py`) instead of repeating a tag that went stale. The README no longer lists versions.
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Synapse** `v1.163.2` → `v1.167.1`. A security release for servers that federate or use Synapse's built-in SSO; the default configuration of this stack does neither. Back up Postgres first, because Synapse migrates the database on start.
 - Example bot: **nats-py** `2.10.0` → `2.16.0`, **redis** (Valkey client) `5.2.1` → `8.1.0`; bus hooks use `nc.drain()` and explicit `Redis.close()`.
 - **Valkey** `9.1.2-alpine` → `9.1.3-alpine`, **Garage** `v2.4.1` → `v2.5.0`, **Ollama** `0.40.10` → `0.40.11` (patch/minor within current majors; optional profiles).
 - **Postgres** image `16.15-bookworm` → **`18.6-bookworm`** (`postgres-synapse`, `postgres-telegram`). Volume mount is now `/var/lib/postgresql` (PGDATA at `18/docker` on the host). New installs init automatically; existing 16 data requires `./scripts/upgrade-postgres.sh` (see `docs/postgres-upgrade.md`).
