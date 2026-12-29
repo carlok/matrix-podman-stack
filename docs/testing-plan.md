@@ -30,14 +30,14 @@ Coverage gate (`pyproject.toml`, `fail_under` 95) applies to listed Python modul
 
 **Notes:** PG16 bring-up sets `POSTGRES_*_IMAGE` and `POSTGRES_*_MOUNT` env vars (legacy `/var/lib/postgresql/data`). Production defaults remain Postgres 18 at `/var/lib/postgresql`.
 
-### 2. Garage in-place upgrade v2.4.1 → v2.5.0
+### 2. Garage in-place upgrade from v2.4.1
 
 **Claim:** Existing Garage meta/data directories work after image bump.
 
 | Behavior | Test type | Location |
 |----------|-----------|----------|
 | Layout + bucket on **v2.4.1**, S3 put object | Integration | `tests/integration/test_garage_upgrade.py` |
-| Same volume on **v2.5.0**, S3 get object | Integration | same (boto3 S3 client; no aws-cli image pull) |
+| Same volume on the version in `compose.yaml`, S3 get object | Integration | same (boto3 S3 client; no aws-cli image pull) |
 
 Uses compose image override for the old version only.
 
@@ -90,6 +90,8 @@ Podman **auto-restart after daemon reboot** is host-level (`podman-restart.servi
 |-------|-----------|----------|
 | `podman compose config` valid with `.env.example` | CI lint job | `.github/workflows/ci.yml` |
 | `load_bot_config.py` JSON output | CI | existing |
+| Image tags appear only in `compose.yaml` | Unit | `tests/test_images_single_source.py` |
+| Container health checks report healthy | Integration | `wait_healthy` in the profile tests |
 | Postgres upgrade script refuses unknown layout | Unit | `tests/test_postgres_upgrade_util.py` |
 | Fresh install skips migration | Integration | `test_postgres_migration.py` (empty volume) |
 

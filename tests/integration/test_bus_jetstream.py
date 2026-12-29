@@ -25,6 +25,8 @@ def test_jetstream_publish_consume_jsz_and_nats_restart(integration_data_dir: Pa
         podman_stack.compose("up", "-d", "nats", "valkey", profiles="bus")
         podman_stack.wait_http("http://127.0.0.1:18222/healthz", timeout_s=120)
         podman_stack.wait_http("http://127.0.0.1:18222/jsz", timeout_s=60)
+        for service in ("nats", "valkey"):
+            podman_stack.wait_healthy(service)
 
         async def roundtrip() -> None:
             nc = await connect_nats_with_retry(_nats_url())

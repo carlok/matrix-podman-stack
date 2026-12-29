@@ -19,6 +19,8 @@ def test_element_serves_config(integration_data_dir: Path):
         podman_stack.run(["./scripts/verify-synapse-postgres.sh"], timeout=900)
         podman_stack.compose("up", "-d", "element")
         podman_stack.wait_http("http://127.0.0.1:8080/", timeout_s=120)
+        for service in ("postgres-synapse", "synapse", "element"):
+            podman_stack.wait_healthy(service)
         cfg = json.loads((integration_data_dir / "element" / "config.json").read_text())
         hs = cfg["default_server_config"]["m.homeserver"]
         assert hs["base_url"].startswith("http")
@@ -45,6 +47,7 @@ def test_telegram_bridge_registers_appservice(integration_data_dir: Path):
         # Bridge may exit-loop without Telegram login; container should exist or have started.
         proc = podman_stack.compose("ps", profiles="telegram")
         assert "mautrix-telegram" in proc.stdout or "postgres-telegram" in proc.stdout
+        podman_stack.wait_healthy("postgres-telegram")
     except Exception:
         print(podman_stack.dump_compose_logs(["mautrix-telegram", "postgres-telegram", "synapse"]))
         raise
@@ -100,6 +103,7 @@ def test_ollama_api_up(integration_data_dir: Path):
     try:
         podman_stack.compose("up", "-d", "ollama", profiles="llm")
         podman_stack.wait_http("http://127.0.0.1:11434/api/tags", timeout_s=180)
+        podman_stack.wait_healthy("ollama")
     except Exception:
         print(podman_stack.dump_compose_logs(["ollama"]))
         raise

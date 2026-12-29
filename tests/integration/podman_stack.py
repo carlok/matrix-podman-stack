@@ -13,6 +13,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from compose_image import compose_image
+
 ROOT = Path(__file__).resolve().parents[2]
 GARAGE241_OVERRIDE = ROOT / "tests" / "integration" / "compose.garage241.override.yaml"
 
@@ -24,9 +26,9 @@ PG16_ENV = {
 }
 
 PG18_ENV = {
-    "POSTGRES_SYNAPSE_IMAGE": "docker.io/library/postgres:18.6-bookworm",
+    "POSTGRES_SYNAPSE_IMAGE": compose_image("postgres-synapse"),
     "POSTGRES_SYNAPSE_MOUNT": "/var/lib/postgresql",
-    "POSTGRES_TELEGRAM_IMAGE": "docker.io/library/postgres:18.6-bookworm",
+    "POSTGRES_TELEGRAM_IMAGE": compose_image("postgres-telegram"),
     "POSTGRES_TELEGRAM_MOUNT": "/var/lib/postgresql",
 }
 
@@ -221,6 +223,28 @@ def wait_http(
 
 def wait_healthz(port: int, path: str = "/health") -> None:
     wait_http(f"http://127.0.0.1:{port}{path}")
+
+
+def wait_healthy(service: str, *, timeout_s: float = 120.0) -> None:
+    """Run the service's own health check until it passes."""
+    proc = run(
+        [
+            "podman",
+            "ps",
+            "-q",
+            "--filter",
+            "label=io.podman.compose.project=matrix-podman-stack",
+            "--filter",
+            f"label=com.docker.compose.service={service}",
+        ]
+    )
+    containers = proc.stdout.split()
+    assert len(containers) == 1, f"expected one running {service} container, got {containers}"
+    wait_until(
+        lambda: run(["podman", "healthcheck", "run", containers[0]], check=False).returncode == 0,
+        timeout_s=timeout_s,
+        description=f"{service} health check",
+    )
 
 
 def wait_pg_isready(

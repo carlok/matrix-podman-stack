@@ -62,19 +62,28 @@ set +a
 source "$ROOT/scripts/data_paths.sh"
 DATA_ROOT="$(data_root "$ROOT")"
 
+SYNAPSE_PG_IMAGE="$(python3 "$ROOT/scripts/compose_image.py" postgres-synapse)"
+TELEGRAM_PG_IMAGE="$(python3 "$ROOT/scripts/compose_image.py" postgres-telegram)"
+for image in "$SYNAPSE_PG_IMAGE" "$TELEGRAM_PG_IMAGE"; do
+  if [[ "$image" != */postgres:18.* ]]; then
+    echo "This script migrates to Postgres 18, but compose.yaml pins ${image}" >&2
+    exit 1
+  fi
+done
+
 MIGRATION_ENV_FILE="${DATA_ROOT}/.env.postgres-migration"
 grep -vE '^POSTGRES_(SYNAPSE|TELEGRAM)_(IMAGE|MOUNT)=' .env >"$MIGRATION_ENV_FILE"
 {
-  echo "POSTGRES_SYNAPSE_IMAGE=docker.io/library/postgres:18.6-bookworm"
+  echo "POSTGRES_SYNAPSE_IMAGE=${SYNAPSE_PG_IMAGE}"
   echo "POSTGRES_SYNAPSE_MOUNT=/var/lib/postgresql"
-  echo "POSTGRES_TELEGRAM_IMAGE=docker.io/library/postgres:18.6-bookworm"
+  echo "POSTGRES_TELEGRAM_IMAGE=${TELEGRAM_PG_IMAGE}"
   echo "POSTGRES_TELEGRAM_MOUNT=/var/lib/postgresql"
 } >>"$MIGRATION_ENV_FILE"
 # podman-compose >= 1.1 lets the process environment override --env-file.
 # .env was sourced above and may still pin Postgres 16 for integration tests.
-export POSTGRES_SYNAPSE_IMAGE=docker.io/library/postgres:18.6-bookworm
+export POSTGRES_SYNAPSE_IMAGE="$SYNAPSE_PG_IMAGE"
 export POSTGRES_SYNAPSE_MOUNT=/var/lib/postgresql
-export POSTGRES_TELEGRAM_IMAGE=docker.io/library/postgres:18.6-bookworm
+export POSTGRES_TELEGRAM_IMAGE="$TELEGRAM_PG_IMAGE"
 export POSTGRES_TELEGRAM_MOUNT=/var/lib/postgresql
 
 timestamp_utc() {

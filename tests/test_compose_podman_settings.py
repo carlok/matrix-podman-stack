@@ -19,3 +19,11 @@ def test_valkey_keeps_kill_so_tini_can_forward_signals():
     valkey = data["services"]["valkey"]
     assert valkey["cap_drop"] == ["ALL"]
     assert "KILL" in valkey["cap_add"]
+
+
+def test_images_without_a_shell_have_no_shell_health_check():
+    services = yaml.safe_load((ROOT / "compose.yaml").read_text())["services"]
+    # garage is built FROM scratch; ollama ships no HTTP client; qdrant 1.22 drops its shell.
+    assert services["garage"]["healthcheck"]["test"][0] == "CMD"
+    assert services["ollama"]["healthcheck"]["test"][0] == "CMD"
+    assert "healthcheck" not in services["qdrant"]

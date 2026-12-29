@@ -26,13 +26,14 @@ DATA_ROOT="$(data_root "$ROOT")"
 ensure_data_dirs "$DATA_ROOT"
 BRIDGE_DATA="$DATA_ROOT/mautrix-telegram"
 mkdir -p "$BRIDGE_DATA"
+BRIDGE_IMAGE="$(python3 "$ROOT/scripts/compose_image.py" mautrix-telegram)"
 
 if [[ ! -f "$BRIDGE_DATA/config.yaml" ]]; then
   echo "Generating mautrix-telegram example config..."
   podman run --rm \
     -v "$BRIDGE_DATA:/data:Z" \
     --entrypoint /usr/bin/mautrix-telegram \
-    dock.mau.dev/mautrix/telegram:v0.2610.0 \
+    "$BRIDGE_IMAGE" \
     -c /data/config.yaml -e
 fi
 
@@ -52,7 +53,7 @@ if [[ ! -f "$BRIDGE_DATA/registration.yaml" ]]; then
   podman run --rm \
     -v "$BRIDGE_DATA:/data:Z" \
     --entrypoint /usr/bin/mautrix-telegram \
-    dock.mau.dev/mautrix/telegram:v0.2610.0 \
+    "$BRIDGE_IMAGE" \
     -g -c /data/config.yaml -r /data/registration.yaml
 fi
 
