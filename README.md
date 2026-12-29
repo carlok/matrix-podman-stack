@@ -12,7 +12,7 @@ Designed for a small private group with humans and automation accounts (bots). B
 - DNS for `SYNAPSE_SERVER_NAME` (and Element hostname) pointing at your server
 - Host **nginx** (or similar) to TLS-terminate and reverse-proxy to local ports
 
-Pinned images (see `compose.yaml`): Synapse `v1.163.2`, Element `v1.12.32`, Postgres `18.6-bookworm`, mautrix-telegram `v0.2610.0`, Prometheus `v3.15.1`, Grafana `13.2.4`, NATS `2.15.1-alpine`, Valkey `9.1.3-alpine`, Garage `v2.5.0`, Qdrant `v1.20.0`, Ollama `0.40.11`.
+Image versions are pinned in [`compose.yaml`](compose.yaml), the only place that lists them: Synapse, Element, Postgres, mautrix-telegram, Prometheus, Grafana, NATS, Valkey, Garage, Qdrant and Ollama.
 
 ## Sizing (CPU / RAM)
 
@@ -246,8 +246,8 @@ Lightweight **task queue** and **shared KV** for master/worker bots (off by defa
 
 | Service | Image | Use for |
 |---------|-------|---------|
-| [NATS](https://nats.io/) + JetStream | `nats:2.11.4-alpine` | Durable queues/streams — master publishes tasks, workers consume (`bot.tasks.*`) |
-| [Valkey](https://valkey.io/) | `valkey:9.1.2-alpine` | Redis-compatible KV — shared state, locks, short-lived flags |
+| [NATS](https://nats.io/) + JetStream | `nats` (alpine) | Durable queues/streams — master publishes tasks, workers consume (`bot.tasks.*`) |
+| [Valkey](https://valkey.io/) | `valkey` (alpine) | Redis-compatible KV — shared state, locks, short-lived flags |
 
 Both require auth (`NATS_USER` / `NATS_PASSWORD`, `VALKEY_PASSWORD` in `.env`). They listen on the internal `matrix` network; optional localhost ports are `127.0.0.1` only (`NATS_CLIENT_PORT`, `NATS_MONITOR_PORT`, `VALKEY_PORT`).
 
@@ -266,7 +266,7 @@ Example bot (optional): set `BUS_DEMO=true`, `NATS_URL=nats://bots:PASSWORD@nats
 
 ## Object storage (optional profile `object`)
 
-[S3-compatible storage](https://garagehq.deuxfleurs.fr/) via **Garage** (`dxflrs/garage:v2.4.1`):
+[S3-compatible storage](https://garagehq.deuxfleurs.fr/) via **Garage** (`dxflrs/garage`):
 
 ```bash
 # set GARAGE_RPC_SECRET (openssl rand -hex 32), GARAGE_ADMIN_TOKEN, and optional GARAGE_BUCKET in .env
@@ -274,7 +274,7 @@ Example bot (optional): set `BUS_DEMO=true`, `NATS_URL=nats://bots:PASSWORD@nats
 COMPOSE_PROFILES=object podman compose up -d
 ```
 
-Persistence: `garage/meta/`, `garage/data/`, and generated `garage/garage.toml` (chmod 600). Health checks use `GET /health`; automation should call admin API **v2** paths (for example `/v2/GetClusterStatus`).
+Persistence: `garage/meta/`, `garage/data/`, and generated `garage/garage.toml` (chmod 600). The container health check runs `garage status`; from the host, use `GET /health` on the admin port; automation should call admin API **v2** paths (for example `/v2/GetClusterStatus`).
 
 **Garage v1 → v2:** Back up `DATA_DIR/garage/`, confirm `replication_factor` in `garage.toml`, stop all Garage containers, update the image tag in `compose.yaml`, and restart together. See [Garage’s migration guide](https://garagehq.deuxfleurs.fr/documentation/working-documents/migration-2/) and `CHANGELOG.md`.
 

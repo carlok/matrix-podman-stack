@@ -1,4 +1,4 @@
-"""Garage v2.4.1 → v2.5.0 in-place data directory upgrade."""
+"""In-place data directory upgrade from Garage v2.4.1 to the version in compose.yaml."""
 
 from __future__ import annotations
 
@@ -78,7 +78,7 @@ def _s3_put_get(key_id: str, secret: str, marker: str) -> None:
 
 
 @pytest.mark.timeout(900)
-def test_garage_in_place_upgrade_241_to_250(integration_data_dir: Path):
+def test_garage_in_place_upgrade_from_241(integration_data_dir: Path):
     marker = "garage-upgrade-marker"
     try:
         podman_stack.run(["./scripts/bootstrap-object.sh"], env=GARAGE_COMPOSE_ENV, timeout=600)
@@ -93,6 +93,7 @@ def test_garage_in_place_upgrade_241_to_250(integration_data_dir: Path):
         )
         podman_stack.compose("up", "-d", "garage", profiles="object")
         podman_stack.wait_http("http://127.0.0.1:13903/health", timeout_s=180)
+        podman_stack.wait_healthy("garage")
         _s3_put_get(key_id, secret, marker)
     except Exception:
         print(podman_stack.dump_compose_logs(["garage"]))

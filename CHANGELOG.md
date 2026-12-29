@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Garage and Ollama health checks could never pass: they called `wget`, which neither image contains (Garage has no shell either). They now run `garage status` and `ollama list`.
+- Qdrant's container health check is removed for the same reason; its image also loses its shell in 1.22. `scripts/bootstrap-vectors.sh` now waits for `/readyz` instead of reporting ready at once.
+- `scripts/upgrade-postgres.sh` and `scripts/bootstrap-telegram.sh` read the image from `compose.yaml` (`scripts/compose_image.py`) instead of repeating a tag that went stale. The README no longer lists versions.
+- Dependabot can check the Telegram bridge image: `dock.mau.dev` and `mau.dev` are declared in `.github/dependabot.yml`.
 - `podman-compose` 1.5 ignores `COMPOSE_PROFILES` and reports profiled services as missing. `scripts/compose_stack.sh` (and the integration helper) pass `--profile` when that flag exists. The systemd user unit now starts and stops through `compose_stack.sh`.
 - `podman-compose` 1.5 also defaults to a shared pod, which Podman rejects together with `userns_mode: keep-id`. `compose.yaml` sets `x-podman.in_pod: false` (the 1.0.x default).
 - `upgrade-postgres.sh` exports the Postgres 18 image and mount. `podman-compose` 1.5 prefers that process environment over `--env-file`, so a sourced `.env` pinning Postgres 16 no longer wins.

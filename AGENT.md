@@ -28,6 +28,7 @@ Coverage is enforced via `pyproject.toml` (`fail_under`). The measured modules a
 - `bots/example_bot/bot.py`
 - `bots/example_bot/duo.py`
 - `bots/example_bot/bus_hooks.py`
+- `scripts/compose_image.py`
 - `scripts/load_bot_config.py`
 - `scripts/matrix_testutil.py`
 - `scripts/postgres_upgrade_util.py`
