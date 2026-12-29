@@ -25,10 +25,7 @@ def compose_image(service: str, compose_file: Path = COMPOSE_FILE) -> str:
         raise ValueError(f"no image for service {service!r} in {compose_file}")
     value = image.group(1)
     if value.startswith("*"):
-        anchor = re.search(rf"&{re.escape(value[1:])}\s+(\S+)", text)
-        if anchor is None:
-            raise ValueError(f"unknown YAML alias {value} in {compose_file}")
-        value = anchor.group(1)
+        raise ValueError(f"{service} uses the YAML alias {value}; Dependabot needs the image written out")
     default = re.fullmatch(r"\$\{\w+:-([^}]+)\}", value)
     return default.group(1) if default else value
 

@@ -11,8 +11,6 @@ name: matrix-podman-stack
 x-podman:
   in_pod: false
 
-x-synapse-image: &synapse_image docker.io/matrixdotorg/synapse:v1.163.2
-
 # Optional per-service memory caps (Podman: mem_limit). Override in .env; see README sizing.
 x-mem-postgres: &mem_postgres
   mem_limit: ${POSTGRES_MEM_LIMIT:-512m}
@@ -112,7 +110,7 @@ services:
 
   synapse:
     <<: [*mem_synapse, *harden_synapse, *podman_userns]
-    image: *synapse_image
+    image: docker.io/matrixdotorg/synapse:v1.167.1
     restart: unless-stopped
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     depends_on:
@@ -209,7 +207,7 @@ services:
 
   synapse-bootstrap:
     <<: *podman_userns
-    image: *synapse_image
+    image: docker.io/matrixdotorg/synapse:v1.167.1
     restart: "no"
     profiles:
       - bootstrap

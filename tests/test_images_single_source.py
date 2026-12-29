@@ -51,8 +51,13 @@ def test_unknown_service_and_alias_are_errors(tmp_path):
     broken.write_text("services:\n  web:\n    image: *missing\n", encoding="utf-8")
     with pytest.raises(ValueError, match="no image for service 'nope'"):
         compose_image.compose_image("nope", broken)
-    with pytest.raises(ValueError, match="unknown YAML alias"):
+    with pytest.raises(ValueError, match="uses the YAML alias"):
         compose_image.compose_image("web", broken)
+
+
+def test_synapse_and_its_bootstrap_run_the_same_image():
+    """Two literals, not one YAML alias: Dependabot failed on the alias in every run."""
+    assert SERVICES["synapse"]["image"] == SERVICES["synapse-bootstrap"]["image"]
 
 
 def test_command_line(capsys):
