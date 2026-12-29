@@ -192,7 +192,7 @@ services:
 
   mautrix-telegram:
     <<: [*mem_bridge, *harden_synapse]
-    image: dock.mau.dev/mautrix/telegram:v0.2610.0
+    image: dock.mau.dev/mautrix/telegram:v26.12
     restart: unless-stopped
     profiles:
       - telegram
